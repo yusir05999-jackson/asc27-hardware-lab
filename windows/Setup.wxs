@@ -11,6 +11,17 @@
     <Property Id="ARPPRODUCTICON" Value="Lab.ico"/>
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/yusir05999-jackson/asc27-hardware-lab"/>
     <Property Id="ARPNOMODIFY" Value="1"/>
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLDIR"/>
+    <Property Id="INSTALLDIR" Secure="yes"/>
+    <Property Id="PREVIOUSLABDIR" Secure="yes">
+      <RegistrySearch Id="LabDirectorySearch" Root="HKCU" Key="Software\ASC27HardwareLab\Components"
+                      Name="InstallDir" Type="raw" Win64="yes"/>
+    </Property>
+    <!-- Load the saved path before costing. Never override a UI or command-line choice. -->
+    <SetProperty Id="INSTALLDIR" Action="RecallLabDirectory" Value="[PREVIOUSLABDIR]" After="AppSearch" Sequence="both">
+      PREVIOUSLABDIR AND NOT INSTALLDIR
+    </SetProperty>
+    <SetProperty Id="ARPINSTALLLOCATION" Value="[INSTALLDIR]" After="CostFinalize" Sequence="execute">NOT REMOVE</SetProperty>
     <Condition Message="需要 64 位 Windows 10 或更高版本。">Installed OR (VersionNT64 AND VersionNT &gt;= 603)</Condition>
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Directory Id="LocalAppDataFolder">
@@ -24,6 +35,7 @@
               <File Id="ViewNotice" Source="out\app\WebView2-NOTICE.txt"/>
               <File Id="ThreeLic" Source="out\app\Three-LICENSE.txt"/>
               <RegistryValue Root="HKCU" Key="Software\ASC27HardwareLab\Components" Name="App" Type="string" Value="[ProductVersion]" KeyPath="yes" />
+              <RegistryValue Root="HKCU" Key="Software\ASC27HardwareLab\Components" Name="InstallDir" Type="string" Value="[INSTALLDIR]"/>
               <RemoveFolder Id="AppRemove" On="uninstall"/>
             </Component>
             <Directory Id="WEBDIR" Name="web">
@@ -58,7 +70,8 @@
       <TextStyle Id="WixUI_Font_Bigger" FaceName="Microsoft YaHei UI" Size="13" Bold="yes"/>
       <TextStyle Id="WixUI_Font_Title" FaceName="Microsoft YaHei UI" Size="10" Bold="yes"/>
       <Property Id="DefaultUIFont" Value="WixUI_Font_Normal"/>
-      <Property Id="WixUI_Mode" Value="Minimal"/>
+      <Property Id="WixUI_Mode" Value="InstallDir"/>
+      <DialogRef Id="BrowseDlg"/><DialogRef Id="InvalidDirDlg"/>
       <DialogRef Id="ErrorDlg"/><DialogRef Id="FatalError"/><DialogRef Id="UserExit"/>
       <DialogRef Id="FilesInUse"/><DialogRef Id="MsiRMFilesInUse"/>
       <DialogRef Id="PrepareDlg"/><DialogRef Id="ProgressDlg"/><DialogRef Id="ResumeDlg"/>
@@ -68,19 +81,28 @@
       <Publish Dialog="MaintenanceTypeDlg" Control="RemoveButton" Event="NewDialog" Value="VerifyReadyDlg">1</Publish>
       <Publish Dialog="MaintenanceTypeDlg" Control="Back" Event="NewDialog" Value="MaintenanceWelcomeDlg">1</Publish>
       <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="MaintenanceTypeDlg">1</Publish>
-      <Dialog Id="LabWelcome" Width="370" Height="247" Title="[ProductName]">
-        <Control Id="Install" Type="PushButton" X="212" Y="213" Width="67" Height="20" Default="yes" Text="安装(&amp;I)">
-          <Publish Event="EndDialog" Value="Return">1</Publish>
+      <Dialog Id="LabWelcome" Width="370" Height="277" Title="[ProductName]">
+        <Control Id="Install" Type="PushButton" X="212" Y="244" Width="67" Height="20" Default="yes" Text="安装(&amp;I)">
+          <Publish Event="SetTargetPath" Value="[WIXUI_INSTALLDIR]" Order="1">1</Publish>
+          <Publish Event="DoAction" Value="WixUIValidatePath" Order="2">1</Publish>
+          <Publish Event="SpawnDialog" Value="InvalidDirDlg" Order="3">NOT WIXUI_INSTALLDIR_VALID="1"</Publish>
+          <Publish Event="EndDialog" Value="Return" Order="4">WIXUI_INSTALLDIR_VALID="1"</Publish>
         </Control>
-        <Control Id="Cancel" Type="PushButton" X="285" Y="213" Width="65" Height="20" Cancel="yes" Text="取消">
+        <Control Id="Cancel" Type="PushButton" X="285" Y="244" Width="65" Height="20" Cancel="yes" Text="取消">
           <Publish Event="EndDialog" Value="Exit">1</Publish>
         </Control>
         <Control Id="Art" Type="Bitmap" X="0" Y="0" Width="370" Height="76" Text="WelcomeArt" TabSkip="yes" />
-        <Control Id="Title" Type="Text" X="21" Y="91" Width="332" Height="24" Text="{\WixUI_Font_Bigger}安装超算硬件实验室" />
-        <Control Id="Description" Type="Text" X="21" Y="122" Width="330" Height="35" Text="在本机拆解服务器、练习机柜接线，完成三项训练。核心功能可离线使用。" />
-        <Control Id="Location" Type="Text" X="21" Y="159" Width="330" Height="33" Text="仅为当前用户安装，在桌面和开始菜单中创建快捷方式。安装后可从“训练包”直接打开练习。" />
-        <Control Id="Line" Type="Line" X="0" Y="201" Width="370" Height="1"/>
-        <Control Id="Version" Type="Text" X="21" Y="217" Width="158" Height="15" Text="Windows x64   /   v[ProductVersion]" />
+        <Control Id="Title" Type="Text" X="20" Y="88" Width="330" Height="23" Text="{\WixUI_Font_Bigger}安装超算硬件实验室" />
+        <Control Id="Location" Type="Text" X="20" Y="115" Width="330" Height="18" Text="仅为当前用户安装，并在桌面和开始菜单创建快捷方式。" />
+        <Control Id="FolderLabel" Type="Text" X="20" Y="143" Width="330" Height="16" Text="{\WixUI_Font_Title}安装位置" />
+        <Control Id="Folder" Type="PathEdit" X="20" Y="162" Width="257" Height="21" Property="WIXUI_INSTALLDIR" Indirect="yes" />
+        <Control Id="Browse" Type="PushButton" X="284" Y="162" Width="66" Height="21" Text="浏览(&amp;B)...">
+          <Publish Property="_BrowseProperty" Value="[WIXUI_INSTALLDIR]" Order="1">1</Publish>
+          <Publish Event="SpawnDialog" Value="BrowseDlg" Order="2">1</Publish>
+        </Control>
+        <Control Id="Hint" Type="Text" X="20" Y="191" Width="330" Height="34" Text="可直接输入路径，或浏览其他盘符。请选择当前用户可写的独立文件夹，例如 D:\Apps\ASC27。" />
+        <Control Id="Line" Type="Line" X="0" Y="232" Width="370" Height="1"/>
+        <Control Id="Version" Type="Text" X="20" Y="248" Width="176" Height="15" Text="Windows x64   /   v[ProductVersion]" />
       </Dialog>
       <Dialog Id="LabDone" Width="370" Height="228" Title="[ProductName]">
         <Control Id="Finish" Type="PushButton" X="282" Y="193" Width="67" Height="20" Default="yes" Cancel="yes" Text="完成">
