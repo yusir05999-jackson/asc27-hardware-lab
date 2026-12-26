@@ -31,7 +31,7 @@ internal static class Entry {
     }
 }
 
-internal sealed class Lab : Form {
+internal sealed partial class Lab : Form {
     const string LabHost = "asc27-lab.example";
     const string Page = "https://asc27-lab.example/index.html";
     static readonly string LocalSite = Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"web");
@@ -44,7 +44,7 @@ internal sealed class Lab : Form {
     public Lab(bool test) {
         testing = test;
         Result = testing ? 11 : 0;
-        Text = "ASC27 超算硬件实验室";
+        Text = "ASC27 超算硬件实验室   v"+Current;
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         StartPosition = FormStartPosition.CenterScreen;
         Size area = Screen.PrimaryScreen.WorkingArea.Size;
@@ -84,7 +84,8 @@ internal sealed class Lab : Form {
             CoreWebView2 engine = view.CoreWebView2;
             engine.SetVirtualHostNameToFolderMapping(LabHost,LocalSite,CoreWebView2HostResourceAccessKind.Deny);
             engine.Settings.AreHostObjectsAllowed = false;
-            engine.Settings.IsWebMessageEnabled = false;
+            engine.Settings.IsWebMessageEnabled = true;
+            BindUpdates(engine);
             engine.Settings.IsStatusBarEnabled = false;
             engine.Settings.AreDefaultContextMenusEnabled = false;
             view.AllowExternalDrop = false;
@@ -129,6 +130,7 @@ internal sealed class Lab : Form {
     }
     private async void Ready(object sender,CoreWebView2NavigationCompletedEventArgs e) {
         if (!e.IsSuccess) { Fail(13); return; }
+        await InitialCheck();
         if (!testing) return;
         try {
             await Task.Delay(500);
@@ -136,6 +138,9 @@ internal sealed class Lab : Form {
                 @"(function(){
                   const btn = key => document.querySelector('[data-act=""'+key+'""]').click();
                   if(!document.querySelector('#panel h1')) return 1;
+                  btn('docs');
+                  if(!document.querySelector('[data-act=""update:check""]')) return 4;
+                  btn('close');
                   btn('training'); btn('try:c'); btn('exercise:c');
                   if(!document.body.classList.contains('inRig') || !document.querySelector('[data-r=power]')) return 2;
                   return document.querySelector('.rigWorld.flat') ? 3 : 0;

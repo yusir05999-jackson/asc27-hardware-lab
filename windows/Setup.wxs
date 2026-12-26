@@ -3,8 +3,11 @@
   <Product Id="*" Name="ASC27 超算硬件实验室" Language="2052" Codepage="936"
            Version="$(var.LabVersion)" Manufacturer="yusir05999-jackson"
            UpgradeCode="2DB13515-9E5D-4697-9EE9-2A0020A11240">
-    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited"
+    <Package InstallerVersion="500" Compressed="yes"
              Platform="x64" SummaryCodepage="936" Description="ASC27 超算硬件实验室" />
+    <Property Id="ALLUSERS" Value="2"/>
+    <Property Id="MSIINSTALLPERUSER" Value="1"/>
+    <Property Id="LabScope" Value="user"/>
     <MajorUpgrade DowngradeErrorMessage="已安装更新版本，请从已安装的应用中打开。" />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
     <Icon Id="Lab.ico" SourceFile="out\Lab.ico"/>
@@ -13,56 +16,79 @@
     <Property Id="ARPNOMODIFY" Value="1"/>
     <Property Id="WIXUI_INSTALLDIR" Value="INSTALLDIR"/>
     <Property Id="INSTALLDIR" Secure="yes"/>
-    <Property Id="PREVIOUSLABDIR" Secure="yes">
-      <RegistrySearch Id="LabDirectorySearch" Root="HKCU" Key="Software\ASC27HardwareLab\Components"
-                      Name="InstallDir" Type="raw" Win64="yes"/>
+    <Property Id="LABUSERVERSION" Secure="yes">
+      <RegistrySearch Id="UserVersion" Root="HKCU" Key="Software\ASC27HardwareLab\Components" Name="App" Type="raw" Win64="yes"/>
     </Property>
-    <!-- Load the saved path before costing. Never override a UI or command-line choice. -->
-    <SetProperty Id="INSTALLDIR" Action="RecallLabDirectory" Value="[PREVIOUSLABDIR]" After="AppSearch" Sequence="both">
-      PREVIOUSLABDIR AND NOT INSTALLDIR
+    <Property Id="LABMACHINEVERSION" Secure="yes">
+      <RegistrySearch Id="MachineVersion" Root="HKLM" Key="Software\ASC27HardwareLab\Components" Name="App" Type="raw" Win64="yes"/>
+    </Property>
+    <Property Id="LABUSERPATH" Secure="yes">
+      <RegistrySearch Id="UserDirectory" Root="HKCU" Key="Software\ASC27HardwareLab\Components" Name="InstallDir" Type="raw" Win64="yes"/>
+    </Property>
+    <Property Id="LABMACHINEPATH" Secure="yes">
+      <RegistrySearch Id="MachineDirectory" Root="HKLM" Key="Software\ASC27HardwareLab\Components" Name="InstallDir" Type="raw" Win64="yes"/>
+    </Property>
+    <!-- The UI session initially resolves shell folders for the default (user) context. -->
+    <Property Id="LABPROGRAMFILES">
+      <RegistrySearch Id="SystemPrograms" Root="HKLM" Key="SOFTWARE\Microsoft\Windows\CurrentVersion" Name="ProgramFilesDir" Type="raw" Win64="yes"/>
+    </Property>
+    <Property Id="LABCOMMONDESKTOP">
+      <RegistrySearch Id="PublicDesktop" Root="HKLM" Key="SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders" Name="Common Desktop" Type="raw" Win64="yes"/>
+    </Property>
+    <Property Id="LABCOMMONMENU">
+      <RegistrySearch Id="PublicPrograms" Root="HKLM" Key="SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders" Name="Common Programs" Type="raw" Win64="yes"/>
+    </Property>
+    <SetProperty Id="DesktopFolder" Value="[LABCOMMONDESKTOP]\" Before="CostInitialize" Sequence="ui">ALLUSERS="1" AND LABCOMMONDESKTOP</SetProperty>
+    <SetProperty Id="ProgramMenuFolder" Value="[LABCOMMONMENU]\" Before="CostInitialize" Sequence="ui">ALLUSERS="1" AND LABCOMMONMENU</SetProperty>
+    <SetProperty Id="ProgramFiles64Folder" Value="[LABPROGRAMFILES]\" Before="CostInitialize" Sequence="ui">ALLUSERS="1" AND LABPROGRAMFILES</SetProperty>
+    <!-- Choose the context before related-product detection and folder resolution. -->
+    <SetProperty Id="LabScope" Value="machine" After="AppSearch" Sequence="ui">LABMACHINEVERSION OR ALLUSERS="1"</SetProperty>
+    <SetProperty Id="INSTALLDIR" Action="RecallMachine" Value="[LABMACHINEPATH]" After="CostInitialize" Sequence="both">
+      ALLUSERS="1" AND LABMACHINEPATH AND NOT INSTALLDIR
+    </SetProperty>
+    <SetProperty Id="INSTALLDIR" Action="RecallUser" Value="[LABUSERPATH]" After="RecallMachine" Sequence="both">
+      NOT ALLUSERS AND LABUSERPATH AND NOT INSTALLDIR
+    </SetProperty>
+    <SetProperty Id="INSTALLDIR" Action="DefaultUserFolder" Value="[LocalAppDataFolder]ASC27 Hardware Lab" After="RecallUser" Sequence="both">
+      NOT ALLUSERS AND NOT INSTALLDIR
     </SetProperty>
     <SetProperty Id="ARPINSTALLLOCATION" Value="[INSTALLDIR]" After="CostFinalize" Sequence="execute">NOT REMOVE</SetProperty>
     <Condition Message="需要 64 位 Windows 10 或更高版本。">Installed OR (VersionNT64 AND VersionNT &gt;= 603)</Condition>
+    <Condition Message="更换安装范围前，请先卸载已安装的实验室。已保存的训练记录会保留。">
+      Installed OR (ALLUSERS="1" AND NOT LABUSERVERSION) OR (NOT ALLUSERS AND NOT LABMACHINEVERSION)
+    </Condition>
     <Directory Id="TARGETDIR" Name="SourceDir">
-      <Directory Id="LocalAppDataFolder">
+      <Directory Id="ProgramFiles64Folder">
           <Directory Id="INSTALLDIR" Name="ASC27 Hardware Lab">
-            <Component Id="DesktopLab" Guid="2BBA3D1D-B8C5-43F2-B340-B139CDB551DE" Win64="yes">
-              <File Id="LabExe" Source="out\app\ASC27Lab.exe"/>
+            <Component Id="DesktopLab" Guid="1F9F7F97-7D6A-40C3-BBB5-EF21886BCCB8" Win64="yes">
+              <File Id="LabExe" Source="out\app\ASC27Lab.exe" KeyPath="yes">
+                <Shortcut Id="MenuLink" Name="ASC27 超算硬件实验室" Directory="ProgramMenuFolder" Advertise="yes" WorkingDirectory="INSTALLDIR" Icon="Lab.ico"/>
+                <Shortcut Id="DeskLink" Name="ASC27 超算硬件实验室" Directory="DesktopFolder" Advertise="yes" WorkingDirectory="INSTALLDIR" Icon="Lab.ico"/>
+              </File>
               <File Id="ViewCore" Source="out\app\Microsoft.Web.WebView2.Core.dll"/>
               <File Id="ViewForms" Source="out\app\Microsoft.Web.WebView2.WinForms.dll"/>
               <File Id="ViewLoader" Source="out\app\WebView2Loader.dll"/>
               <File Id="ViewLic" Source="out\app\WebView2-LICENSE.txt"/>
               <File Id="ViewNotice" Source="out\app\WebView2-NOTICE.txt"/>
               <File Id="ThreeLic" Source="out\app\Three-LICENSE.txt"/>
-              <RegistryValue Root="HKCU" Key="Software\ASC27HardwareLab\Components" Name="App" Type="string" Value="[ProductVersion]" KeyPath="yes" />
-              <RegistryValue Root="HKCU" Key="Software\ASC27HardwareLab\Components" Name="InstallDir" Type="string" Value="[INSTALLDIR]"/>
               <RemoveFolder Id="AppRemove" On="uninstall"/>
             </Component>
             <Directory Id="WEBDIR" Name="web">
               <Component Id="LabSite" Guid="7513CFA7-A7EA-4B25-9017-A258FB00613B" Win64="yes">
                 <File Id="LabPage" Source="out\app\web\index.html"/>
-                <RegistryValue Root="HKCU" Key="Software\ASC27HardwareLab\Components" Name="Page" Type="string" Value="[ProductVersion]" KeyPath="yes"/>
+                <RegistryValue Root="HKMU" Key="Software\ASC27HardwareLab\Components" Name="App" Type="string" Value="[ProductVersion]"/>
+                <RegistryValue Root="HKMU" Key="Software\ASC27HardwareLab\Components" Name="InstallDir" Type="string" Value="[INSTALLDIR]"/>
+                <RegistryValue Root="HKMU" Key="Software\ASC27HardwareLab\Components" Name="Page" Type="string" Value="[ProductVersion]" KeyPath="yes"/>
                 <RemoveFolder Id="PageRemove" On="uninstall"/>
               </Component>
             </Directory>
           </Directory>
       </Directory>
-      <Directory Id="ProgramMenuFolder">
-        <Component Id="MenuEntry" Guid="6C5E7739-1654-4DC7-B134-D9880A7E18C9" Win64="yes">
-          <Shortcut Id="MenuLink" Name="ASC27 超算硬件实验室" Target="[INSTALLDIR]ASC27Lab.exe" WorkingDirectory="INSTALLDIR" Icon="Lab.ico" />
-          <RegistryValue Root="HKCU" Key="Software\ASC27HardwareLab\Components" Name="Menu" Type="string" Value="1" KeyPath="yes"/>
-        </Component>
-      </Directory>
-      <Directory Id="DesktopFolder">
-        <Component Id="DeskEntry" Guid="09C7ADA1-68D2-439D-81DB-422FE17452B1" Win64="yes">
-          <Shortcut Id="DeskLink" Name="ASC27 超算硬件实验室" Target="[INSTALLDIR]ASC27Lab.exe" WorkingDirectory="INSTALLDIR" Icon="Lab.ico"/>
-          <RegistryValue Root="HKCU" Key="Software\ASC27HardwareLab\Components" Name="Desk" Type="string" Value="1" KeyPath="yes"/>
-        </Component>
-      </Directory>
+      <Directory Id="ProgramMenuFolder"/>
+      <Directory Id="DesktopFolder"/>
     </Directory>
     <Feature Id="Complete" Title="ASC27 超算硬件实验室" Level="1">
       <ComponentRef Id="DesktopLab"/><ComponentRef Id="LabSite"/>
-      <ComponentRef Id="MenuEntry"/><ComponentRef Id="DeskEntry"/>
     </Feature>
     <Binary Id="WelcomeArt" SourceFile="out\Welcome.bmp"/>
     <UI>
@@ -93,16 +119,56 @@
         </Control>
         <Control Id="Art" Type="Bitmap" X="0" Y="0" Width="370" Height="76" Text="WelcomeArt" TabSkip="yes" />
         <Control Id="Title" Type="Text" X="20" Y="88" Width="330" Height="23" Text="{\WixUI_Font_Bigger}安装超算硬件实验室" />
-        <Control Id="Location" Type="Text" X="20" Y="115" Width="330" Height="18" Text="仅为当前用户安装，并在桌面和开始菜单创建快捷方式。" />
+        <Control Id="Location" Type="Text" X="20" Y="115" Width="330" Height="18" Text="仅为当前用户安装，在个人桌面和开始菜单创建快捷方式。">
+          <Condition Action="hide">ALLUSERS="1"</Condition>
+        </Control>
+        <Control Id="GlobalLocation" Type="Text" X="20" Y="115" Width="330" Height="18" Text="为所有用户安装，在公共桌面和开始菜单创建快捷方式。">
+          <Condition Action="hide">NOT ALLUSERS</Condition>
+        </Control>
         <Control Id="FolderLabel" Type="Text" X="20" Y="143" Width="330" Height="16" Text="{\WixUI_Font_Title}安装位置" />
         <Control Id="Folder" Type="PathEdit" X="20" Y="162" Width="257" Height="21" Property="WIXUI_INSTALLDIR" Indirect="yes" />
         <Control Id="Browse" Type="PushButton" X="284" Y="162" Width="66" Height="21" Text="浏览(&amp;B)...">
           <Publish Property="_BrowseProperty" Value="[WIXUI_INSTALLDIR]" Order="1">1</Publish>
           <Publish Event="SpawnDialog" Value="BrowseDlg" Order="2">1</Publish>
         </Control>
-        <Control Id="Hint" Type="Text" X="20" Y="191" Width="330" Height="34" Text="可直接输入路径，或浏览其他盘符。请选择当前用户可写的独立文件夹，例如 D:\Apps\ASC27。" />
+        <Control Id="Hint" Type="Text" X="20" Y="191" Width="330" Height="34" Text="可输入路径或选择其他盘符。请选择当前用户可写的独立文件夹，例如 D:\Apps\ASC27。">
+          <Condition Action="hide">ALLUSERS="1"</Condition>
+        </Control>
+        <Control Id="GlobalHint" Type="Text" X="20" Y="191" Width="330" Height="34" Text="建议保留默认目录，或选择所有用户可读、仅管理员可修改的独立目录。">
+          <Condition Action="hide">NOT ALLUSERS</Condition>
+        </Control>
         <Control Id="Line" Type="Line" X="0" Y="232" Width="370" Height="1"/>
         <Control Id="Version" Type="Text" X="20" Y="248" Width="176" Height="15" Text="Windows x64   /   v[ProductVersion]" />
+      </Dialog>
+      <Dialog Id="LabScopeDlg" Width="370" Height="282" Title="[ProductName]">
+        <Control Id="Art" Type="Bitmap" X="0" Y="0" Width="370" Height="76" Text="WelcomeArt" TabSkip="yes"/>
+        <Control Id="Title" Type="Text" X="20" Y="87" Width="330" Height="24" Text="{\WixUI_Font_Bigger}谁可以使用实验室？"/>
+        <Control Id="Scope" Type="RadioButtonGroup" Property="LabScope" X="20" Y="117" Width="330" Height="58" Text="安装范围">
+          <RadioButtonGroup Property="LabScope">
+            <RadioButton Value="user" X="1" Y="2" Width="326" Height="22" Text="仅为当前用户安装(&amp;U)"/>
+            <RadioButton Value="machine" X="1" Y="31" Width="326" Height="22" Text="为所有用户安装(&amp;A)    （需要管理员权限）"/>
+          </RadioButtonGroup>
+        </Control>
+        <Control Id="Guide" Type="Text" X="20" Y="188" Width="330" Height="40" Text="下一步可以选择安装目录。不同 Windows 账户的训练记录和更新偏好各自保存。">
+          <Condition Action="hide">LABUSERVERSION OR LABMACHINEVERSION</Condition>
+        </Control>
+        <Control Id="Upgrade" Type="Text" X="20" Y="188" Width="330" Height="40" Text="已选中原安装范围。直接升级请点“下一步”。更换范围需要先卸载旧版，已保存的训练记录会保留。">
+          <Condition Action="hide">NOT LABUSERVERSION AND NOT LABMACHINEVERSION</Condition>
+        </Control>
+        <Control Id="Line" Type="Line" X="0" Y="237" Width="370" Height="1"/>
+        <Control Id="Version" Type="Text" X="20" Y="253" Width="176" Height="15" Text="Windows x64   /   v[ProductVersion]"/>
+        <Control Id="Next" Type="PushButton" X="212" Y="249" Width="67" Height="20" Default="yes" Text="下一步(&amp;N)">
+          <Publish Property="MSIINSTALLPERUSER" Value="1" Order="1">LabScope="user"</Publish>
+          <Publish Property="MSIINSTALLPERUSER" Order="2">LabScope="machine"</Publish>
+          <Publish Property="ALLUSERS" Order="3">LabScope="user"</Publish>
+          <Publish Property="ALLUSERS" Value="1" Order="4">LabScope="machine"</Publish>
+          <Publish Event="EndDialog" Value="Return" Order="5">1</Publish>
+          <Condition Action="disable">(LABUSERVERSION AND LabScope="machine") OR (LABMACHINEVERSION AND LabScope="user")</Condition>
+          <Condition Action="enable">(NOT LABUSERVERSION OR LabScope="user") AND (NOT LABMACHINEVERSION OR LabScope="machine")</Condition>
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="285" Y="249" Width="65" Height="20" Cancel="yes" Text="取消">
+          <Publish Event="EndDialog" Value="Exit">1</Publish>
+        </Control>
       </Dialog>
       <Dialog Id="LabDone" Width="370" Height="228" Title="[ProductName]">
         <Control Id="Finish" Type="PushButton" X="282" Y="193" Width="67" Height="20" Default="yes" Cancel="yes" Text="完成">
@@ -119,6 +185,8 @@
         <Control Id="Line" Type="Line" X="0" Y="180" Width="370" Height="1"/>
       </Dialog>
       <InstallUISequence>
+        <AppSearch Sequence="10"/>
+        <Show Dialog="LabScopeDlg" Before="FindRelatedProducts">NOT Installed AND NOT REMOVE</Show>
         <Show Dialog="LabWelcome" Before="ProgressDlg">NOT Installed AND NOT REMOVE</Show>
         <Show Dialog="LabDone" OnExit="success"/>
       </InstallUISequence>

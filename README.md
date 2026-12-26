@@ -2,7 +2,7 @@
 
 在拿到实机前，先练一遍服务器拆解、机柜上架、装卡、接线和开机排障。支持离线训练和 JSON 方案互换。本项目是非官方备赛工具，采用 ASC25、ASC26 历史案例。**5,000 W 是 ASC26 训练预算，ASC27 以当届官方规则为准。**
 
-**[下载 Windows x64 安装包](https://github.com/yusir05999-jackson/asc27-hardware-lab/releases/download/v1.0.1/ASC27-Hardware-Lab-1.0.1-x64.msi)** · [下载免安装训练包](https://github.com/yusir05999-jackson/asc27-hardware-lab/releases/download/v1.0.1/ASC27-Hardware-Lab-1.0.1-offline.zip) · [发布记录与校验值](https://github.com/yusir05999-jackson/asc27-hardware-lab/releases/latest)
+**[下载 Windows x64 安装包](https://github.com/yusir05999-jackson/asc27-hardware-lab/releases/download/v1.1.0/ASC27-Hardware-Lab-1.1.0-x64.msi)** · [下载免安装训练包](https://github.com/yusir05999-jackson/asc27-hardware-lab/releases/download/v1.1.0/ASC27-Hardware-Lab-1.1.0-offline.zip) · [发布记录与校验值](https://github.com/yusir05999-jackson/asc27-hardware-lab/releases/latest)
 
 ![拆解学习界面，配有两张 GPU 的 2U 计算节点](docs/home.png)
 
@@ -10,29 +10,56 @@
 
 | 版本 | 如何打开 |
 | --- | --- |
-| Windows 10 / 11 x64 | 双击 MSI，在首页输入安装路径或点“浏览”，再点“安装”。安装后从桌面或开始菜单打开。 |
+| Windows 10 / 11 x64 | 双击 MSI，先选使用范围，点“下一步”选择安装位置。安装后从桌面或开始菜单打开。 |
 | 免安装版 | 完整解压 ZIP，用 Chrome 或 Edge 打开 `ASC27-超算硬件实验室.html`。训练单与三份练习 JSON 也在压缩包中。 |
 
-**从 v1.0.0 升级**时，先关闭实验室，直接打开新版 MSI。保留默认位置或选择自己有写入权限的独立文件夹，例如 `D:\Apps\ASC27`。无需先卸载旧版。更换位置时，安装程序会更新两个快捷方式。训练记录仍保存在当前用户的本地数据目录。若使用浏览器版，请先导出要带到桌面版的方案。
+**从 v1.0.0 或 v1.0.1 升级**需要手动下载一次新版 MSI。保存方案、关闭实验室，保留“仅为当前用户安装”即可直接升级。若要改为所有用户共用，请先卸载旧版，再运行新版安装程序。卸载会保留已保存的个人训练记录，重要方案也可以提前导出 JSON。
+
+| 安装范围 | 适用情况 | 默认位置 |
+| --- | --- | --- |
+| 仅为当前用户安装（默认） | 个人电脑，或没有管理员权限的账户 | `%LOCALAPPDATA%\ASC27 Hardware Lab` |
+| 为所有用户安装 | 机房共用电脑，需要管理员授权。程序与快捷方式共享，训练记录和更新设置按 Windows 账户保存 | `%ProgramFiles%\ASC27 Hardware Lab` |
+
+两个选项都支持手动输入路径或点“浏览”。共用电脑建议保留默认目录。更换安装范围前要先卸载原安装，避免两份程序的快捷方式冲突。
 
 <details>
 <summary>查看安装界面与批量安装命令</summary>
 
+![选择安装范围](docs/install-scope.png)
 ![自定义安装位置](docs/install-location.png)
-
-当前用户的默认安装位置为 `%LOCALAPPDATA%\ASC27 Hardware Lab`。从 v1.0.1 起，后续升级会沿用所选位置。若需在同一版本下换目录，请先关闭并卸载程序，再重新运行 MSI。可先导出重要方案作为备份。
 
 在下载目录中执行以下命令可为当前用户静默安装到指定位置。请按实际盘符和权限修改路径。
 
 ```powershell
-msiexec.exe /i ".\ASC27-Hardware-Lab-1.0.1-x64.msi" INSTALLDIR="D:\Apps\ASC27" /qn /norestart
+msiexec.exe /i ".\ASC27-Hardware-Lab-1.1.0-x64.msi" INSTALLDIR="D:\Apps\ASC27" /qn /norestart
+```
+
+全用户静默安装请在管理员 PowerShell 中执行，使用系统程序目录。
+
+```powershell
+msiexec.exe /i ".\ASC27-Hardware-Lab-1.1.0-x64.msi" ALLUSERS=1 /qn /norestart
 ```
 
 </details>
 
-安装包未做代码签名，Windows 可能提示发布者未知。请从本仓库的 [Releases](https://github.com/yusir05999-jackson/asc27-hardware-lab/releases) 下载，在 PowerShell 中用 `Get-FileHash .\ASC27-Hardware-Lab-1.0.1-x64.msi -Algorithm SHA256` 与同版 `SHA256SUMS.txt` 核对。机房限制安装时可直接选免安装版。
+安装包未做代码签名，Windows 可能提示发布者未知。请从本仓库的 [Releases](https://github.com/yusir05999-jackson/asc27-hardware-lab/releases) 下载，在 PowerShell 中用 `Get-FileHash .\ASC27-Hardware-Lab-1.1.0-x64.msi -Algorithm SHA256` 与同版 `SHA256SUMS.txt` 核对。机房限制安装时可直接选免安装版。
 
 桌面版建议使用 .NET Framework 4.8 和 [WebView2 Runtime](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution)。若 WebView2 初始化失败，程序会尝试用默认浏览器打开本地网页。三维显示需要 WebGL 2，无法启用时可使用二维模式。查阅外部资料原文需要联网。
+
+## 检查更新
+
+从 v1.1.0 起，Windows 桌面版默认在启动后自动检查此仓库的 GitHub 最新正式版。打开“资料与规则”可以查看版本、手动检查或关闭自动检查。检查更新不上传训练记录、硬件方案或个人文件。无法联网时可以正常训练。免安装版与浏览器回退模式不会主动联网检查更新。
+
+收到新版提示后，先保存当前方案，再点“查看更新 → 下载更新”。程序核对 SHA-256，通过后询问是否关闭实验室并打开安装向导。确认后按向导完成升级，默认沿用原来的安装范围和目录。若选择“否”，可继续训练，之后可以再下载。全用户更新可能需要管理员授权。
+
+<details>
+<summary>查看更新入口</summary>
+
+![桌面版更新设置](docs/updates.png)
+
+</details>
+
+## 第一次练习
 
 1. **拆解学习**。在“计算节点”拖动拆解滑块，点击 GPU 查看金手指和辅助供电。切到“刀片机箱”，抽出 B04，比较两种服务器的散热与供电位置。
 2. **自定义组装**。拖入三台服务器和两台交换机，安装网卡与加速卡，连接电源、管理网和计算网，再模拟开机。也能先选器材，再点目标。遇到故障先看提示中的节点和端口。
@@ -98,3 +125,7 @@ npm test
 在 Windows x64 上使用 PowerShell 7，运行 `./package.ps1` 只生成免安装 ZIP。运行 `./windows/build.ps1` 可在 `release/` 生成 MSI、ZIP 和 SHA-256 校验清单。脚本使用系统 .NET Framework 的 C# 编译器，首次构建会下载并核验 [WebView2 SDK](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3537.50) 和 [WiX 3.14.1](https://github.com/wixtoolset/wix3/releases/tag/wix3141rtm)。安装包内附第三方许可和声明。
 
 在未安装本程序、支持 WebView2 和 WebGL 2 的 Windows 测试账户中，可运行 `./windows/test-install.ps1`。它会实际安装刚构建的 MSI，检查文件与快捷方式，后台启动桌面程序并载入练习 C，最后卸载测试版本。运行 `./windows/test-install.ps1 -CustomPath` 可额外验证包含中文及空格的自定义位置，以及修复安装后路径是否保留。
+
+管理员可在干净的 Windows 测试环境中运行 `./windows/test-install.ps1 -AllUsers` 进行全用户安装和卸载测试。构建时会运行更新模块的离线测试。运行 `./out/TestFeed.exe --live` 可检查线上正式版本、下载并校验 MSI，不会执行下载的文件。
+
+发布时使用 `v主版本.次版本.修订号` 的正式标签，随版本上传 `ASC27-Hardware-Lab-版本-x64.msi`、免安装包和构建生成的 `SHA256SUMS.txt`。客户端优先读取 [GitHub 最新正式版接口](https://docs.github.com/en/rest/releases/releases#get-the-latest-release)，网络请求失败或限流时尝试读取本仓库最新正式版的校验清单。校验值用于检查文件完整性，安装包尚未做发布者签名。

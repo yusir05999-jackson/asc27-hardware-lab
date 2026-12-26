@@ -35,18 +35,22 @@ try {
     & ./out/Artwork.exe
     if ($LASTEXITCODE) {throw 'Icon generation failed'}
     Set-Content -Path 'out/Version.cs' -Value ('[assembly:System.Reflection.AssemblyVersion("{0}.0")]' -f $version) -Encoding ascii
+    & $compiler /nologo /target:exe /r:System.Net.Http.dll /r:System.Runtime.Serialization.dll /out:out\TestFeed.exe windows\UpdateFeed.cs windows\TestFeed.cs
+    if ($LASTEXITCODE) {throw 'Update test compilation failed'}
+    & ./out/TestFeed.exe
+    if ($LASTEXITCODE) {throw 'Update tests failed'}
     $cscFlags = @('/nologo','/platform:x64','/target:winexe','/optimize+','/codepage:65001','/win32icon:out\Lab.ico',
       '/win32manifest:windows\Lab.manifest','/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.Core.dll',
       '/r:out\app\Microsoft.Web.WebView2.Core.dll','/r:out\app\Microsoft.Web.WebView2.WinForms.dll',
-      '/out:out\app\ASC27Lab.exe','.\out\Version.cs','.\windows\Lab.cs')
+      '/r:System.Net.Http.dll','/r:System.Runtime.Serialization.dll','/r:System.Web.Extensions.dll',
+      '/out:out\app\ASC27Lab.exe','.\out\Version.cs','.\windows\Lab.cs','.\windows\UpdateFeed.cs','.\windows\Updates.cs')
     & $compiler @cscFlags
     if ($LASTEXITCODE) {throw 'Windows compilation failed'}
     $msi = "ASC27-Hardware-Lab-$version-x64.msi"
     $portable = "ASC27-Hardware-Lab-$version-offline.zip"
     & ./out/tools/wix/candle.exe -nologo -arch x64 "-dLabVersion=$version" -out out/Setup.wixobj windows/Setup.wxs
     if ($LASTEXITCODE) {throw 'WiX compilation failed'}
-    # Our only install scope is per-user. ICE91 is the check for all-user profiles.
-    & ./out/tools/wix/light.exe -nologo -ext WixUIExtension -cultures:zh-CN -spdb -sice:ICE91 -out "release/$msi" out/Setup.wixobj
+    & ./out/tools/wix/light.exe -nologo -ext WixUIExtension -cultures:zh-CN -spdb -out "release/$msi" out/Setup.wixobj
     if ($LASTEXITCODE) {throw 'MSI linking failed'}
     Copy-Item -LiteralPath 'ASC27-队内训练包.zip' -Destination "release/$portable" -Force
     $lines = foreach ($item in $msi,$portable) {

@@ -23,6 +23,42 @@ let question=0,solved=false,wrong="",attempts=0,tour=0,timer=0,msgTimer=0,quizSt
 const art=viewer($("#art"),pick,stopTour)
 const exercises=JSON.parse($("#exercises").textContent)
 const trainingButton=()=>bt("training","训练包","learn","trainingLink")
+let updates=null, updateNotice=""
+const desktop=location.origin==="https://asc27-lab.example" && window.chrome?.webview
+function updatePanel(){
+ if(!desktop||!updates)return ""
+ const {state,current,latest,autoCheck}=updates
+ const busy=["checking","downloading","verified"].includes(state)
+ const text={
+   idle:"可从 GitHub 检查最新正式版。",checking:"正在检查 GitHub 正式版…",current:"当前已是最新版本。",
+   available:"发现 v"+escape(latest)+"，下载后会校验文件，安装前会请你确认。",
+   downloading:"正在下载并校验 v"+escape(latest)+"，可以继续训练。",verified:"文件校验通过，等待安装确认。",
+   offline:"暂时无法连接 GitHub，离线训练不受影响。",failed:"未能完成更新，请重试或从发布页下载。",
+   unverified:"版本信息或文件校验未通过，已停止更新。"
+ }[state]
+ const install=latest&&!busy
+ return '<section class="updateBox" aria-label="软件更新">'+
+    line('<b>桌面版 v'+escape(current)+'</b>','<a href="https://github.com/yusir05999-jackson/asc27-hardware-lab/releases/latest" target="_blank" rel="noopener noreferrer">发布记录 '+I("external")+'</a>')+
+    '<p role="status">'+text+'</p>'+
+    line('<button role="switch" aria-checked="'+!!autoCheck+'" data-act="update:toggle" '+(busy?"disabled":"")+'><i></i>启动时自动检查</button>',
+     busy?'':bt(install?"update:download":"update:check",install?"下载更新":"检查更新","",install?"primary":"btn"))+
+    '</section>'
+}
+if(desktop)desktop.addEventListener("message",({data})=>{
+ if(data?.channel!=="lab-updates")return
+ updates=data
+ const panel=$("#updateArea")
+ if(panel)panel.innerHTML=updatePanel()
+ document.body.classList.toggle("hasUpdate",!!data.latest)
+ if(data.state==="available"&&data.latest!==updateNotice){
+   updateNotice=data.latest
+   const banner=document.createElement("div")
+   banner.className="updateToast"
+   banner.innerHTML='<b>新版本 v'+escape(data.latest)+'</b>'+bt("docs","查看更新","","tiny")+bt("dismissUpdate","","close","sqr","稍后提醒")
+   document.body.append(banner)
+   setTimeout(()=>banner.remove(),14000)
+ }
+})
 let practice=null
 let bench
 function enterBench(){
@@ -250,7 +286,8 @@ function info(){
  '<div class="actionrow">'+bt("cases","其他方案","swap","btn")+bt("copy","复制到组装台","sliders","primary")+"</div>")
 }
 function docs(){
- modal("资料与规则",`<p>本实验室为 ASC27 备赛设计。ASC27 决赛硬件与功耗规则尚未核实，以下只引用历史通知。</p>
+ $(".updateToast")?.remove()
+ modal("资料与规则",`<div id="updateArea">${updatePanel()}</div><p>本实验室为 ASC27 备赛设计。ASC27 决赛硬件与功耗规则尚未核实，以下只引用历史通知。</p>
  <h3>机柜实操</h3><p>进入“自定义组装”，拖动器材到机柜，也可先点器材再点位置。服务器自下而上占两个 U 位。先装网卡和可选的 GPU，再给每张 GPU 接上辅助供电。背面可从端口直接拖线，或先选线材，再依次点选两端。已接线时点端口可拔线。实训机柜按双网、每台设备单路交流输入设计。上架的主机已装好处理器、内存、系统盘，导轨和上游配电已预置。这些是练习设定。切换模式会停止模拟运行并保留硬件。</p>
  ${link("asc27")}${link("teardown")}
  <h3>ASC26 · 无锡</h3>
@@ -412,6 +449,8 @@ document.addEventListener("click",e=>{
   case "case":selected=k;switchMode("learn");return
   case "caseInfo":info();return
   case "docs":docs();return
+  case "dismissUpdate":$(".updateToast")?.remove();return
+  case "update":if(desktop&&["toggle","check","download"].includes(k))desktop.postMessage("lab."+k);return
   case "training":training();return
   case "try":
    modal(exerciseNames[k],'<p>'+(k==="c"?"将载入一台待排障的教学机柜，替换当前机柜。可通过撤销恢复。":"将替换快速配置草稿。请先保存需要保留的方案。")+'</p><div class="actionrow">'+bt("close","取消","","btn")+bt("exercise:"+k,"开始练习","play","primary")+"</div>")
