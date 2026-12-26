@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="ASC27 超算硬件实验室" Language="2052" Codepage="936"
+           Version="$(var.LabVersion)" Manufacturer="yusir05999-jackson"
+           UpgradeCode="2DB13515-9E5D-4697-9EE9-2A0020A11240">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited"
+             Platform="x64" SummaryCodepage="936" Description="ASC27 超算硬件实验室" />
+    <MajorUpgrade DowngradeErrorMessage="已安装更新版本，请从已安装的应用中打开。" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <Icon Id="Lab.ico" SourceFile="out\Lab.ico"/>
+    <Property Id="ARPPRODUCTICON" Value="Lab.ico"/>
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/yusir05999-jackson/asc27-hardware-lab"/>
+    <Property Id="ARPNOMODIFY" Value="1"/>
+    <Condition Message="需要 64 位 Windows 10 或更高版本。">Installed OR (VersionNT64 AND VersionNT &gt;= 603)</Condition>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+          <Directory Id="INSTALLDIR" Name="ASC27 Hardware Lab">
+            <Component Id="DesktopLab" Guid="2BBA3D1D-B8C5-43F2-B340-B139CDB551DE" Win64="yes">
+              <File Id="LabExe" Source="out\app\ASC27Lab.exe"/>
+              <File Id="ViewCore" Source="out\app\Microsoft.Web.WebView2.Core.dll"/>
+              <File Id="ViewForms" Source="out\app\Microsoft.Web.WebView2.WinForms.dll"/>
+              <File Id="ViewLoader" Source="out\app\WebView2Loader.dll"/>
+              <File Id="ViewLic" Source="out\app\WebView2-LICENSE.txt"/>
+              <File Id="ViewNotice" Source="out\app\WebView2-NOTICE.txt"/>
+              <File Id="ThreeLic" Source="out\app\Three-LICENSE.txt"/>
+              <RegistryValue Root="HKCU" Key="Software\ASC27HardwareLab\Components" Name="App" Type="string" Value="[ProductVersion]" KeyPath="yes" />
+              <RemoveFolder Id="AppRemove" On="uninstall"/>
+            </Component>
+            <Directory Id="WEBDIR" Name="web">
+              <Component Id="LabSite" Guid="7513CFA7-A7EA-4B25-9017-A258FB00613B" Win64="yes">
+                <File Id="LabPage" Source="out\app\web\index.html"/>
+                <RegistryValue Root="HKCU" Key="Software\ASC27HardwareLab\Components" Name="Page" Type="string" Value="[ProductVersion]" KeyPath="yes"/>
+                <RemoveFolder Id="PageRemove" On="uninstall"/>
+              </Component>
+            </Directory>
+          </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Component Id="MenuEntry" Guid="6C5E7739-1654-4DC7-B134-D9880A7E18C9" Win64="yes">
+          <Shortcut Id="MenuLink" Name="ASC27 超算硬件实验室" Target="[INSTALLDIR]ASC27Lab.exe" WorkingDirectory="INSTALLDIR" Icon="Lab.ico" />
+          <RegistryValue Root="HKCU" Key="Software\ASC27HardwareLab\Components" Name="Menu" Type="string" Value="1" KeyPath="yes"/>
+        </Component>
+      </Directory>
+      <Directory Id="DesktopFolder">
+        <Component Id="DeskEntry" Guid="09C7ADA1-68D2-439D-81DB-422FE17452B1" Win64="yes">
+          <Shortcut Id="DeskLink" Name="ASC27 超算硬件实验室" Target="[INSTALLDIR]ASC27Lab.exe" WorkingDirectory="INSTALLDIR" Icon="Lab.ico"/>
+          <RegistryValue Root="HKCU" Key="Software\ASC27HardwareLab\Components" Name="Desk" Type="string" Value="1" KeyPath="yes"/>
+        </Component>
+      </Directory>
+    </Directory>
+    <Feature Id="Complete" Title="ASC27 超算硬件实验室" Level="1">
+      <ComponentRef Id="DesktopLab"/><ComponentRef Id="LabSite"/>
+      <ComponentRef Id="MenuEntry"/><ComponentRef Id="DeskEntry"/>
+    </Feature>
+    <Binary Id="WelcomeArt" SourceFile="out\Welcome.bmp"/>
+    <UI>
+      <TextStyle Id="WixUI_Font_Normal" FaceName="Microsoft YaHei UI" Size="9"/>
+      <TextStyle Id="WixUI_Font_Bigger" FaceName="Microsoft YaHei UI" Size="13" Bold="yes"/>
+      <TextStyle Id="WixUI_Font_Title" FaceName="Microsoft YaHei UI" Size="10" Bold="yes"/>
+      <Property Id="DefaultUIFont" Value="WixUI_Font_Normal"/>
+      <Property Id="WixUI_Mode" Value="Minimal"/>
+      <DialogRef Id="ErrorDlg"/><DialogRef Id="FatalError"/><DialogRef Id="UserExit"/>
+      <DialogRef Id="FilesInUse"/><DialogRef Id="MsiRMFilesInUse"/>
+      <DialogRef Id="PrepareDlg"/><DialogRef Id="ProgressDlg"/><DialogRef Id="ResumeDlg"/>
+      <DialogRef Id="MaintenanceWelcomeDlg"/><DialogRef Id="MaintenanceTypeDlg"/><DialogRef Id="VerifyReadyDlg"/>
+      <Publish Dialog="MaintenanceWelcomeDlg" Control="Next" Event="NewDialog" Value="MaintenanceTypeDlg">1</Publish>
+      <Publish Dialog="MaintenanceTypeDlg" Control="RepairButton" Event="NewDialog" Value="VerifyReadyDlg">1</Publish>
+      <Publish Dialog="MaintenanceTypeDlg" Control="RemoveButton" Event="NewDialog" Value="VerifyReadyDlg">1</Publish>
+      <Publish Dialog="MaintenanceTypeDlg" Control="Back" Event="NewDialog" Value="MaintenanceWelcomeDlg">1</Publish>
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="MaintenanceTypeDlg">1</Publish>
+      <Dialog Id="LabWelcome" Width="370" Height="247" Title="[ProductName]">
+        <Control Id="Install" Type="PushButton" X="212" Y="213" Width="67" Height="20" Default="yes" Text="安装(&amp;I)">
+          <Publish Event="EndDialog" Value="Return">1</Publish>
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="285" Y="213" Width="65" Height="20" Cancel="yes" Text="取消">
+          <Publish Event="EndDialog" Value="Exit">1</Publish>
+        </Control>
+        <Control Id="Art" Type="Bitmap" X="0" Y="0" Width="370" Height="76" Text="WelcomeArt" TabSkip="yes" />
+        <Control Id="Title" Type="Text" X="21" Y="91" Width="332" Height="24" Text="{\WixUI_Font_Bigger}安装超算硬件实验室" />
+        <Control Id="Description" Type="Text" X="21" Y="122" Width="330" Height="35" Text="在本机拆解服务器、练习机柜接线，完成三项训练。核心功能可离线使用。" />
+        <Control Id="Location" Type="Text" X="21" Y="159" Width="330" Height="33" Text="仅为当前用户安装，在桌面和开始菜单中创建快捷方式。安装后可从“训练包”直接打开练习。" />
+        <Control Id="Line" Type="Line" X="0" Y="201" Width="370" Height="1"/>
+        <Control Id="Version" Type="Text" X="21" Y="217" Width="158" Height="15" Text="Windows x64   /   v[ProductVersion]" />
+      </Dialog>
+      <Dialog Id="LabDone" Width="370" Height="228" Title="[ProductName]">
+        <Control Id="Finish" Type="PushButton" X="282" Y="193" Width="67" Height="20" Default="yes" Cancel="yes" Text="完成">
+          <Publish Event="EndDialog" Value="Return">1</Publish>
+        </Control>
+        <Control Id="Art" Type="Bitmap" X="0" Y="0" Width="370" Height="76" Text="WelcomeArt" TabSkip="yes"/>
+        <Control Id="Title" Type="Text" X="21" Y="93" Width="326" Height="24" Text="{\WixUI_Font_Bigger}操作已完成" />
+        <Control Id="Ready" Type="Text" X="21" Y="125" Width="326" Height="42" Text="请从桌面或开始菜单打开“ASC27 超算硬件实验室”。选择“自定义组装”，从空机柜开始练习。">
+          <Condition Action="hide">REMOVE="ALL"</Condition>
+        </Control>
+        <Control Id="Removed" Type="Text" X="21" Y="125" Width="326" Height="42" Text="应用已卸载。本机的训练记录和已导出的文件仍保留。">
+          <Condition Action="hide">NOT (REMOVE="ALL")</Condition>
+        </Control>
+        <Control Id="Line" Type="Line" X="0" Y="180" Width="370" Height="1"/>
+      </Dialog>
+      <InstallUISequence>
+        <Show Dialog="LabWelcome" Before="ProgressDlg">NOT Installed AND NOT REMOVE</Show>
+        <Show Dialog="LabDone" OnExit="success"/>
+      </InstallUISequence>
+      <AdminUISequence>
+        <Show Dialog="LabDone" OnExit="success"/>
+      </AdminUISequence>
+    </UI>
+    <UIRef Id="WixUI_Common"/>
+  </Product>
+</Wix>

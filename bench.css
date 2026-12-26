@@ -1,0 +1,167 @@
+#work,.inRig main{display:none}
+.inRig #work{height:calc(100dvh - var(--header));min-height:618px;display:grid;grid-template-rows:69px minmax(0,1fr);grid-template-columns:minmax(0,1fr) clamp(342px,28vw,425px);--cyan:#008475}
+.rigNav{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 var(--edge);border-bottom:1px solid var(--thin)}
+.rigNav>.btn{font-size:13px;white-space:nowrap}
+.steps{display:flex;align-items:center;gap:16px}
+.steps button{position:relative;font-weight:600;white-space:nowrap;gap:9px;font-size:14px;color:#63727a}
+.steps button+button:before{content:"";width:clamp(25px,4vw,100px);height:1px;background:#d2dcde;margin-right:7px}
+.steps i{border-radius:50%;background:#ecf1f2;color:#586c77;display:grid;place-items:center;width:31px;height:31px;font:600 13px var(--mono)}
+.steps button.ready i{color:var(--teal);background:var(--pale)}
+.steps button.now,.steps button:hover{color:var(--teal)}
+.steps button.now i{color:white;background:var(--teal);box-shadow:0 0 0 4px #e0f3ee}
+.rigStage{display:grid;grid-template-rows:51px minmax(0,1fr) auto;min-height:0;min-width:0;position:relative;background:radial-gradient(#bfced6a6 .8px,transparent 1px) 0 0 /20px 20px,radial-gradient(ellipse at center,#fafcfc,#eaf0f2)}
+.rigSpace{position:relative;min-height:0;overflow:hidden;isolation:isolate}
+.rigActions,.rigTags,.rigActions>div,.rigFeedback,#rigFeedback,.rigCaption,.returnBin,.nodeBar,.rackLine,.wireCheck .row>div,.bootStep{display:flex;align-items:center}
+.rigActions{justify-content:space-between;padding:15px var(--edge) 0;gap:8px}
+.rigActions>div{gap:4px}
+.rigActions .rigTags{gap:14px;font-size:13px}
+.rigTags b{letter-spacing:.4px}
+.runDot{color:#5c7079;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px}
+.runDot:before{content:"";width:7px;height:7px;border-radius:50%;background:#91a2a8}
+.runDot.state1:before{background:#f4a438}
+.runDot.state2:before{background:#0bba8c;box-shadow:0 0 0 4px #0bba8c22}
+.runDot.state3:before{background:var(--red)}
+.rigActions .sqr{background:white;border:1px solid var(--thin)}
+.rigActions .sqr.dim{opacity:.48}
+.rigActions .sqr.resetRack{width:auto;padding:0 12px}
+.redo .ico{transform:scaleX(-1)}
+.rigWorld,.rigWorld>canvas,#rigTargets,.wireLayer{position:absolute;width:100%;height:100%;inset:0}
+.rigWorld{top:50%;left:50%;transform-origin:center;user-select:none;-webkit-user-select:none}
+#rigTargets{pointer-events:none}
+#rigTargets button{position:absolute;pointer-events:auto;white-space:nowrap;color:white;touch-action:none}
+.rigLabel{position:absolute;font:600 18px var(--mono),"Microsoft YaHei";color:#526871;transform:translate(-50%,-50%);white-space:nowrap}
+.rigLabel.unum{font-size:19px;letter-spacing:.4px}
+.rigLabel.sub{font:500 16px "Segoe UI","Microsoft YaHei UI"}
+.rigLabel.rearName{font-size:17px;background:#ffffffde;border:1px solid #c6d3d8;padding:5px 8px;border-radius:6px}
+.rackBay{border-radius:3px;font-size:19px}
+.rackBay.empty{border:1.3px dashed #cedee04c;background:#e8eff508}
+.rackBay.empty:hover{background:#aadfc930;border-color:#94ffdb}
+.rackBay.empty i{font-style:normal;color:#e6f4f870}
+.rackBay.occupied{cursor:grab}
+.rackBay.occupied span{padding:4px 18px;background:#16242dec;border-radius:6px;color:white;box-shadow:0 2px 6px #0003;letter-spacing:.7px}
+.rackBay.occupied:hover span{background:var(--teal)}
+.rackBay.occupied:hover{box-shadow:inset 0 0 0 2px #5bffdd}
+.cardSlot{font:650 18px "Segoe UI","Microsoft YaHei UI";border-radius:7px;border:2px dashed #9af8d5;background:repeating-linear-gradient(135deg,#113c3cbb 0 7px,#134841bb 7px 14px)}
+.cardSlot.occupied{background:#14363614;border:2px solid #519d8da6}
+.cardSlot span{background:#142a34ed;border-radius:6px;padding:5px 10px;box-shadow:0 2px 6px #0003}
+.cardSlot.feed{border-color:#ffc95c;background:#442b16b0}
+.cardSlot.feed span{padding:4px;color:#ffdaa8}
+.cardSlot.fed{background:transparent;border:0}
+.cardSlot.fed span{padding:3px;color:#77ecc7}
+.cardSlot:hover{border-color:#66ffff;background:#2fc2a13f}
+.rigWorld .jack{background:#12242b;border:2.5px solid var(--c);border-radius:6px;text-shadow:0 1px 1px #0003;font:650 17px var(--mono),"Microsoft YaHei";box-shadow:0 0 0 2px #172729d9}
+.rigWorld .jack.missing{font-size:15px;color:#ffbb95!important;background:#723221}
+.rigWorld .jack.wired{background:var(--c);border-color:white}
+.jack.selected,.jack:hover{outline:3px solid white;outline-offset:3px}
+.wireLayer{pointer-events:none}
+[data-drop].landing,[data-drop].over{outline:3px solid #82ffce!important;color:#084d42!important;background:#37daab80!important;z-index:3}
+[data-drop].noDrop{outline:3px solid #ff9974!important;color:white!important;background:#eb5a3d99!important;z-index:3}
+.rigDragging,.rigDragging *{cursor:grabbing!important;user-select:none}
+.dragGhost,.flyingWire{pointer-events:none;position:fixed;top:0;left:0;z-index:20}
+.dragGhost{padding:5px 15px 5px 7px;background:white;color:var(--ink);border:1px solid var(--teal);box-shadow:0 12px 28px #182b4030;border-radius:11px;display:flex;gap:7px;align-items:center;font-weight:600}
+.flyingWire{width:100vw;height:100vh;fill:none}
+.rigFeedback{background:white;box-shadow:0 5px 13px #16374608;border:1px solid #d2dee1;border-radius:12px;justify-content:space-between;gap:10px;padding:11px 14px;margin:0 var(--edge) 18px}
+#rigFeedback{gap:9px;color:#38635f;font-size:13px}
+#rigFeedback .ico{color:var(--teal)}
+#rigFeedback.bad,#rigFeedback.bad .ico{color:#b33e18}
+#rigNext button{white-space:nowrap;font-size:13px}
+.rigAside{min-width:0}
+#workPanels{flex:1;min-height:0;overflow:auto;padding:21px 22px 16px;scrollbar-width:thin;scrollbar-color:#cadada transparent}
+#workPanels>p{margin:14px 0}
+#workPanels>p.helpText{margin:14px 0 0;color:#59727a;font-size:12px;background:#f3f7f7;padding:10px 12px;border-radius:8px;line-height:1.75}
+.stocks{display:flex;flex-direction:column;gap:9px;margin-top:16px}
+.stock{display:flex;gap:13px;justify-content:start;min-height:68px;padding:8px 10px;border:1px solid #d4e1e3;border-radius:10px;text-align:left;cursor:grab;user-select:none;touch-action:none;-webkit-touch-callout:none}
+.stock>svg{width:76px;height:43px;flex-shrink:0;background:#f1f5f5;border-radius:6px;padding:3px}
+.stock b{font-size:14px}
+.stock small{display:block;margin-top:1px}
+.stock i{margin-left:auto;color:#8b9da4;font-size:20px;font-style:normal}
+.stock.chosen,.stock:hover,.nodeBar button.chosen,.nodeBar button:hover{background:#eef9f6;color:var(--teal);border-color:#209984;box-shadow:inset 0 0 0 .5px #209984}
+.stocks.compact{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:11px}
+.compact .stock{position:relative;display:grid;justify-items:center;justify-content:center;text-align:center;gap:1px;min-width:0;padding:6px 2px}
+.compact .stock i{position:absolute;right:4px;top:4px;font-size:15px}
+.compact .stock b{font-size:13px}
+.compact .stock small{font-size:11px}
+.compact .stock>svg{height:30px;width:65px;padding:0;background:none}
+.rigCaption{margin:20px 0 8px;font-weight:650}
+.rigCaption>.row{width:100%}
+.rackLine,.wireCheck>.row{border-bottom:1px solid #e4ebec;min-height:37px;font-size:13px;gap:10px;padding:3px 0}
+.rackLine span{width:58px;color:#5a7179;font-family:var(--mono)}
+.rackLine b{flex:1}
+.rackLine .sqr{width:27px;height:27px}
+.rackLine .sqr:hover{color:var(--red);background:#fff3ec}
+.returnBin{gap:6px;justify-content:center;border:1px dashed #bdccd1;background:#f9fbfb;color:#63787e;font-size:12px;border-radius:8px;margin-top:14px;padding:13px 5px}
+.nodeBar{margin-top:13px;gap:4px}
+.nodeBar button{flex:1;border:1px solid var(--thin);border-radius:6px;padding:7px 2px;font:650 13px var(--mono);gap:2px}
+.nodeBar button .ico{width:13px;height:14px}
+.wireCheck .row>div{gap:4px}
+.plug{background:#eef2f3;font:600 12px var(--mono),"Microsoft YaHei";color:#576971;padding:5px;min-width:42px;border-radius:6px}
+.plug.done{background:var(--pale);color:var(--teal)}
+.socketChoices{display:flex;flex-wrap:wrap;gap:5px}
+.socketChoices .btn,.socketChoices .sqr{font-size:12px;padding:7px 9px;width:auto}
+.rigWorld.view3 .deviceScreen.powered i{animation:pulseLED 1.2s infinite alternate}
+@keyframes pulseLED{from{opacity:1}to{opacity:.55}}
+@media(prefers-reduced-motion:reduce){.rigWorld.view3 .deviceScreen.powered i{animation:none}}
+.rigTotal{padding:16px 22px 20px;border-top:1px solid var(--thin)}
+.rigTotal strong{font-size:27px;font-weight:650;font-variant-numeric:tabular-nums}
+.rigTotal small{font-size:12px}
+.rigTotal .row+.row{margin:4px 0 7px}
+.rigBar{height:7px;border-radius:5px;overflow:hidden;background:#e0eaea;margin-bottom:7px}
+.rigBar i{display:block;height:100%;border-radius:4px}
+.emptyCover,.deviceScreen{position:absolute;display:flex;align-items:center;justify-content:center;gap:11px;font-size:19px;background:#102a35ee;border:1px solid #829499;color:#fff;border-radius:7px}
+.emptyCover{left:50%;top:50%;transform:translate(-50%,-50%);width:330px;height:150px;flex-direction:column}
+#rigTargets .emptyCover button{position:static}
+.deviceScreen{font:650 18px var(--mono),"Microsoft YaHei UI";padding:0 16px;white-space:nowrap}
+.deviceScreen i{width:10px;height:10px;border-radius:50%;background:#74858d}
+.deviceScreen b{margin-left:auto}
+.deviceScreen.powered{color:#99ffcf}
+.deviceScreen.powered i{background:#49ffac;box-shadow:0 0 11px #37ff94}
+.deviceScreen.tripped i{background:#fc835d}
+.terminal{background:#162d37;border-radius:10px;padding:11px 14px 6px;color:#aec5c7;font-size:12px;margin:12px 0 9px}
+.terminal div{display:flex;align-items:center;justify-content:space-between}
+.terminal strong{font:650 19px var(--mono);color:#f4fffd}
+.terminal svg{width:100%;height:76px}
+.bootStep{gap:9px;padding:4px 0;color:#53696e;font-size:13px}
+.bootStep i{font:600 12px var(--mono);border-radius:50%;background:#eef3f4;display:grid;place-items:center;width:21px;height:21px}
+.bootStep small{display:block;font-size:11px}
+.bootStep.passed,.bootStep.checking{color:var(--teal);font-weight:600}
+.bootStep.passed i{background:#dcf4ed}
+.bootStep.checking i{color:white;background:var(--teal)}
+.bootStep.failed{color:var(--red)}
+.rigError{width:100%;margin-top:7px;justify-content:start;text-align:left;line-height:1.5;color:#ac3a18;background:#fff1e7;padding:8px;border-radius:7px;font-size:12px}
+.rigFields{margin:14px 0 0;font-size:12px}
+.rigFields input:disabled{opacity:.5}
+.rigWorld.flat:before{content:"";position:absolute;inset:84px 161px 94px;background:#32414a;border:14px solid #556772}
+.rigWorld.flat.view1:before{inset:73px 88px;background:#1c5145}
+@media(max-height:820px) and (min-width:901px){
+ .inRig #work{grid-template-rows:59px minmax(0,1fr);min-height:580px}
+ #workPanels{padding:14px 18px}.stocks{margin-top:11px;gap:7px}.stock{min-height:56px;padding:6px 9px}.rigCaption{margin-top:14px}
+ .rigTotal{padding:11px 18px 13px}.rigTotal strong{font-size:23px}.rigStage{grid-template-rows:43px minmax(0,1fr) auto}
+ .rigFeedback{margin-bottom:12px;padding:9px 12px}
+}
+@media(max-width:900px){
+ .inRig #work{display:block;height:auto;min-height:0}
+ .rigNav{height:58px;padding:0 12px}
+ .rigStage{height:clamp(390px,58dvh,610px);grid-template-rows:39px minmax(0,1fr) 58px}
+ .rigActions{padding:9px 12px 0}.rigActions .rigTags{font-size:12px}
+ .rigFeedback{margin:0 10px 6px;padding:5px 9px;gap:5px}
+ #rigFeedback{font-size:12px;line-height:1.35}
+ #rigNext .primary{font-size:12px;padding:9px}
+ .rigAside{display:block}
+ #workPanels{overflow:visible;padding:13px 14px}
+ .stocks,.stocks.compact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:9px}
+ .stock,.compact .stock{padding:5px 1px;text-align:center;display:grid;gap:1px;justify-content:center;justify-items:center}
+ .stock>svg,.compact .stock>svg{height:30px;padding:0;background:none}
+ .stock i{display:none}.stock b,.compact .stock b{font-size:12px}.stock small,.compact .stock small{font-size:10px}
+ .steps{gap:12px}.steps button+button:before{display:none}
+}
+@media(max-width:650px){
+ .rigNav{gap:6px;padding:0 8px}.rigNav>.btn{padding:5px;font-size:11px;gap:2px}.rigNav>.btn .ico{display:none}
+ .steps{flex:1;justify-content:space-between;gap:3px}
+ .steps button{font-size:12px;flex-direction:column;gap:2px}
+ .steps button i{font-size:10px;width:20px;height:20px}.steps button.now i{box-shadow:none}
+ .rigActions .sqr{height:27px;width:27px}.rigActions .sqr.resetRack{padding:0 8px}
+ .rigActions .ico{width:15px}.rigActions .rigTags{gap:6px}.runDot{font-size:11px}
+ .rigStage{height:clamp(360px,53dvh,500px)}
+ #rigFeedback .ico{display:none}#rigFeedback{font-size:11px}
+ .dragGhost{font-size:11px;padding:3px 6px}.dragGhost svg{width:40px;height:30px}
+}

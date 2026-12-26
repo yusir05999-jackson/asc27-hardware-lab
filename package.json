@@ -1,0 +1,14 @@
+{
+  "name": "asc27-hardware-lab",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test.mjs && node rig-test.mjs",
+    "verify": "node verify.cjs && node bench-verify.cjs && node touch-verify.cjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.25.12",
+    "three": "^0.180.0"
+  }
+}
